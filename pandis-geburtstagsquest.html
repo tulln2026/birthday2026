@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐼 Pandis Geburtstags-Quest!</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #1a1a1a;
+    --green: #2ecc71;
+    --yellow: #fff176;
+    --red: #e74c3c;
+    --cream: #fffbe6;
+    --blue: #3498db;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    min-height: 100vh;
+    font-family: 'Comic Neue', cursive;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 70%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 10%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 50%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 85%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 30%, white 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 90%, white 0%, transparent 100%);
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .game-container {
+    width: 680px;
+    max-width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== PANEL BASE ===== */
+  .panel {
+    background: var(--cream);
+    border: 5px solid var(--black);
+    border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--black);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .panel-header {
+    padding: 16px 24px;
+    border-bottom: 4px solid var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .panel-body {
+    padding: 28px 32px;
+    position: relative;
+  }
+
+  .halftone {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #f0e68c33 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .panel-body > *:not(.halftone) { position: relative; z-index: 1; }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar-wrapper {
+    background: var(--black);
+    border-radius: 20px;
+    height: 14px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    border: 2px solid var(--black);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 20px;
+    transition: width 0.5s cubic-bezier(.4,2,.6,1);
+  }
+  .progress-label {
+    font-family: 'Bangers', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: #888;
+    text-align: right;
+  }
+
+  /* ===== STEP BADGE ===== */
+  .step-badge {
+    font-family: 'Bangers', cursive;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    background: var(--black);
+    color: var(--yellow);
+    padding: 5px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .step-type-badge {
+    font-family: 'Bangers', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 3px solid var(--black);
+  }
+  .type-quiz { background: var(--blue); color: white; }
+  .type-riddle { background: #9b59b6; color: white; }
+  .type-fact { background: var(--red); color: white; }
+
+  /* ===== QUESTION ===== */
+  .question-text {
+    font-family: 'Bangers', cursive;
+    font-size: 1.8rem;
+    color: var(--black);
+    letter-spacing: 1px;
+    line-height: 1.3;
+    margin-bottom: 22px;
+    text-shadow: 2px 2px 0 #f0e68c;
+  }
+
+  .hint-text {
+    font-size: 0.9rem;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 20px;
+    background: #fff9c4;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border-left: 4px solid #f0c040;
+  }
+
+  /* ===== ANSWER OPTIONS ===== */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .option-btn {
+    background: white;
+    border: 3px solid var(--black);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'Comic Neue', cursive;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--black);
+    transition: all 0.12s;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--black);
+    background: var(--yellow);
+  }
+
+  .option-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--black);
+  }
+
+  .option-btn.correct {
+    background: var(--green);
+    border-color: var(--black);
+    animation: correctPop 0.4s ease;
+  }
+
+  .option-btn.wrong {
+    background: var(--red);
+    color: white;
+    border-color: var(--black);
+    animation: wrongShake 0.4s ease;
+  }
+
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* ===== INPUT ANSWER ===== */
+  .answer-input {
+    width: 100%;
+    border: 3px solid var(--black);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: 'Comic Neue', cursive;
+    font-size: 1.1rem;
+    font-weight: 700;
+    background: white;
+    box-shadow: 4px 4px 0 var(--black);
+    margin-bottom: 12px;
+    outline: none;
+    transition: all 0.15s;
+  }
+
+  .answer-input:focus {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--black);
+  }
+
+  /* ===== FEEDBACK ===== */
+  .feedback-box {
+    display: none;
+    margin-top: 16px;
+    padding: 14px 18px;
+    border: 3px solid var(--black);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .feedback-box.show { display: block; }
+  .feedback-box.success { background: #d4edda; }
+  .feedback-box.error { background: #fde2e2; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-block;
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    padding: 13px 32px;
+    border-radius: 10px;
+    border: 3px solid var(--black);
+    cursor: pointer;
+    box-shadow: 5px 5px 0 var(--black);
+    transition: all 0.12s;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--black);
+  }
+
+  .btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 var(--black);
+  }
+
+  .btn-green { background: var(--green); color: var(--black); }
+  .btn-red { background: var(--red); color: white; }
+  .btn-black { background: var(--black); color: var(--yellow); }
+  .btn-yellow { background: var(--yellow); color: var(--black); }
+
+  .btn:disabled, .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: 3px 3px 0 var(--black) !important;
+  }
+
+  /* ===== SCORE DISPLAY ===== */
+  .score-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .score-chip {
+    font-family: 'Bangers', cursive;
+    font-size: 1.1rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 3px solid var(--black);
+    letter-spacing: 1px;
+  }
+
+  /* ===== START SCREEN ===== */
+  .start-title {
+    font-family: 'Bangers', cursive;
+    font-size: 3.2rem;
+    letter-spacing: 4px;
+    color: var(--black);
+    text-shadow: 4px 4px 0 var(--yellow);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .start-subtitle {
+    font-size: 1rem;
+    color: #555;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+
+  .panda-start {
+    float: right;
+    margin: -10px -10px 10px 20px;
+    animation: pandaBounce 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pandaBounce {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+  }
+
+  .start-info-box {
+    background: white;
+    border: 3px solid var(--black);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    box-shadow: 4px 4px 0 var(--black);
+  }
+
+  .start-info-box p {
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  /* ===== VOUCHER SCREEN ===== */
+  .voucher-reveal {
+    text-align: center;
+    padding: 10px 0 20px;
+  }
+
+  .voucher-title {
+    font-family: 'Bangers', cursive;
+    font-size: 2.6rem;
+    letter-spacing: 3px;
+    color: var(--red);
+    text-shadow: 3px 3px 0 var(--black);
+    margin-bottom: 6px;
+    animation: titlePop 0.6s cubic-bezier(.4,2,.6,1);
+  }
+
+  @keyframes titlePop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .confetti-row {
+    font-size: 2rem;
+    letter-spacing: 8px;
+    margin-bottom: 16px;
+    animation: confettiSpin 1s ease-out;
+  }
+
+  @keyframes confettiSpin {
+    from { transform: rotate(-10deg) scale(0); opacity: 0; }
+    to { transform: rotate(0) scale(1); opacity: 1; }
+  }
+
+  /* Inline voucher card */
+  .voucher-card {
+    background: var(--cream);
+    border: 5px solid var(--black);
+    border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--black);
+    overflow: hidden;
+    margin: 20px 0;
+    position: relative;
+    text-align: left;
+  }
+
+  .vc-halftone {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #f0e68c44 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+  }
+
+  .vc-header {
+    background: var(--green);
+    border-bottom: 5px solid var(--black);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .vc-header-title {
+    font-family: 'Bangers', cursive;
+    font-size: 1.7rem;
+    letter-spacing: 3px;
+    color: var(--black);
+    text-shadow: 2px 2px 0 var(--yellow);
+  }
+
+  .vc-body {
+    display: flex;
+    min-height: 220px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .vc-panda {
+    width: 180px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 0 0 8px;
+  }
+
+  .vc-panda svg {
+    width: 160px;
+    filter: drop-shadow(3px 3px 0 var(--black));
+    animation: pandaBounce 2.5s ease-in-out infinite;
+  }
+
+  .vc-divider {
+    width: 4px;
+    background: var(--black);
+    flex-shrink: 0;
+  }
+
+  .vc-info {
+    flex: 1;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .vc-for { font-family: 'Bangers', cursive; font-size: 0.95rem; letter-spacing: 2px; color: #888; }
+
+  .vc-name {
+    font-family: 'Bangers', cursive;
+    font-size: 2.8rem;
+    color: var(--red);
+    letter-spacing: 4px;
+    text-shadow: 3px 3px 0 var(--black);
+    line-height: 1;
+  }
+
+  .vc-gift-box {
+    background: var(--yellow);
+    border: 3px solid var(--black);
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-shadow: 3px 3px 0 var(--black);
+    position: relative;
+  }
+
+  .vc-gift-label { font-family: 'Bangers', cursive; font-size: 0.85rem; letter-spacing: 2px; color: #555; }
+  .vc-gift-text { font-family: 'Bangers', cursive; font-size: 1.5rem; color: var(--black); line-height: 1.2; }
+  .vc-bonsai-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 2rem; animation: bonsaiSway 3s ease-in-out infinite; }
+
+  @keyframes bonsaiSway {
+    0%, 100% { transform: translateY(-50%) rotate(-3deg); }
+    50% { transform: translateY(-55%) rotate(3deg); }
+  }
+
+  .vc-msg { font-size: 0.85rem; color: #444; font-weight: 700; font-style: italic; line-height: 1.4; }
+
+  .vc-footer {
+    background: var(--red);
+    border-top: 4px solid var(--black);
+    padding: 10px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .vc-footer-text { font-family: 'Bangers', cursive; font-size: 1rem; letter-spacing: 2px; color: white; text-shadow: 1px 1px 0 var(--black); }
+  .vc-stamp { width: 52px; height: 52px; border: 3px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background: #c0392b; box-shadow: 0 0 0 3px var(--black); animation: stampPulse 2s ease-in-out infinite; }
+
+  @keyframes stampPulse {
+    0%, 100% { transform: scale(1) rotate(-5deg); }
+    50% { transform: scale(1.1) rotate(5deg); }
+  }
+
+  /* ===== SCORE FINAL ===== */
+  .score-final {
+    font-family: 'Bangers', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    background: var(--black);
+    color: var(--yellow);
+    padding: 10px 20px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+
+  /* ===== STEP DOTS ===== */
+  .step-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .step-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid #555;
+    background: transparent;
+    transition: all 0.3s;
+  }
+  .step-dot.done { background: var(--green); border-color: var(--green); }
+  .step-dot.current { background: var(--yellow); border-color: var(--yellow); transform: scale(1.3); }
+
+  /* speech bubble on start panda */
+  .sb {
+    position: absolute;
+    top: 0; right: 160px;
+    background: white;
+    border: 3px solid var(--black);
+    border-radius: 14px;
+    padding: 7px 12px;
+    font-family: 'Bangers', cursive;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    box-shadow: 3px 3px 0 var(--black);
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .sb::after {
+    content: '';
+    position: absolute;
+    right: -14px; top: 50%;
+    transform: translateY(-50%);
+    border: 7px solid transparent;
+    border-left-color: var(--black);
+  }
+  .sb::before {
+    content: '';
+    position: absolute;
+    right: -9px; top: 50%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-left-color: white;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="game-container">
+
+  <!-- ========== START SCREEN ========== -->
+  <div class="screen active" id="screen-start">
+    <div class="panel">
+      <div class="panel-header" style="background: var(--green);">
+        <span style="font-family:'Bangers',cursive; font-size:1.5rem; letter-spacing:3px;">🐼 PANDIS QUEST 🎋</span>
+        <span style="font-size:1.5rem;">🎂</span>
+      </div>
+      <div class="panel-body">
+        <div class="halftone"></div>
+        <div style="position:relative; min-height:160px;">
+          <div class="sb">Bin ich bereit? 🤔</div>
+          <!-- Panda float right -->
+          <svg class="panda-start" width="140" height="180" viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="90" cy="185" rx="52" ry="58" fill="white" stroke="#1a1a1a" stroke-width="3.5"/>
+            <ellipse cx="90" cy="195" rx="30" ry="35" fill="#1a1a1a"/>
+            <ellipse cx="90" cy="198" rx="22" ry="26" fill="#f5f5f5"/>
+            <ellipse cx="44" cy="175" rx="18" ry="11" fill="white" stroke="#1a1a1a" stroke-width="3" transform="rotate(-30 44 175)"/>
+            <ellipse cx="136" cy="175" rx="18" ry="11" fill="white" stroke="#1a1a1a" stroke-width="3" transform="rotate(30 136 175)"/>
+            <ellipse cx="72" cy="237" rx="18" ry="12" fill="white" stroke="#1a1a1a" stroke-width="3"/>
+            <ellipse cx="108" cy="237" rx="18" ry="12" fill="white" stroke="#1a1a1a" stroke-width="3"/>
+            <ellipse cx="72" cy="244" rx="14" ry="8" fill="#1a1a1a"/>
+            <ellipse cx="108" cy="244" rx="14" ry="8" fill="#1a1a1a"/>
+            <circle cx="90" cy="108" r="52" fill="white" stroke="#1a1a1a" stroke-width="3.5"/>
+            <circle cx="48" cy="66" r="20" fill="#1a1a1a"/>
+            <circle cx="132" cy="66" r="20" fill="#1a1a1a"/>
+            <circle cx="48" cy="66" r="10" fill="#555"/>
+            <circle cx="132" cy="66" r="10" fill="#555"/>
+            <ellipse cx="72" cy="103" rx="17" ry="16" fill="#1a1a1a" transform="rotate(-10 72 103)"/>
+            <ellipse cx="108" cy="103" rx="17" ry="16" fill="#1a1a1a" transform="rotate(10 108 103)"/>
+            <circle cx="72" cy="103" r="9" fill="white"/>
+            <circle cx="108" cy="103" r="9" fill="white"/>
+            <circle cx="74" cy="103" r="5" fill="#1a1a1a"/>
+            <circle cx="110" cy="103" r="5" fill="#1a1a1a"/>
+            <circle cx="76" cy="101" r="2" fill="white"/>
+            <circle cx="112" cy="101" r="2" fill="white"/>
+            <ellipse cx="90" cy="120" rx="8" ry="6" fill="#1a1a1a"/>
+            <path d="M82 128 Q90 136 98 128" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="118" r="8" fill="#ffb3b3" opacity="0.6"/>
+            <circle cx="120" cy="118" r="8" fill="#ffb3b3" opacity="0.6"/>
+          </svg>
+
+          <div class="start-title">ALLES GUTE,<br>PANDI! 🎂</div>
+          <div class="start-subtitle">Eine Geburtstagsquest wartet auf dich...</div>
+        </div>
+
+        <div class="start-info-box">
+          <p>🎯 <strong>6 Aufgaben</strong> stehen zwischen dir und deinem Geschenk.</p>
+          <p>🧠 Quiz-Fragen, Rätsel & Schnitzeljagd-Hinweise warten auf dich.</p>
+          <p>🎁 Am Ende wartet eine <strong>große Überraschung!</strong></p>
+        </div>
+
+        <button class="btn btn-green" onclick="startGame()" style="width:100%; font-size:1.5rem;">
+          ▶ QUEST STARTEN!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== QUESTION SCREEN ========== -->
+  <div class="screen" id="screen-question">
+    <div class="panel">
+      <div class="panel-header" id="q-header" style="background: var(--green);">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span class="step-badge" id="q-step-badge">1 / 6</span>
+          <span class="step-type-badge type-quiz" id="q-type-badge">QUIZ</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span style="font-family:'Bangers',cursive; font-size:1rem; letter-spacing:1px;">⭐ <span id="q-score">0</span> Punkte</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="halftone"></div>
+
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="progress-label">0 / 6</div>
+
+        <br>
+
+        <div class="question-text" id="q-text">Frage...</div>
+        <div class="hint-text" id="q-hint" style="display:none;"></div>
+
+        <!-- Multiple choice -->
+        <div class="options-grid" id="q-options"></div>
+
+        <!-- Text input -->
+        <div id="q-input-area" style="display:none;">
+          <input type="text" class="answer-input" id="q-input" placeholder="Deine Antwort..." />
+          <button class="btn btn-black" onclick="checkTextAnswer()" id="q-submit-btn">✔ ANTWORTEN</button>
+        </div>
+
+        <div class="feedback-box" id="q-feedback"></div>
+
+        <br>
+        <button class="btn btn-green" id="q-next-btn" onclick="nextStep()" style="display:none; width:100%;">
+          WEITER →
+        </button>
+
+        <div class="step-dots" id="step-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VOUCHER SCREEN ========== -->
+  <div class="screen" id="screen-voucher">
+    <div class="panel">
+      <div class="panel-header" style="background: var(--red);">
+        <span style="font-family:'Bangers',cursive; font-size:1.4rem; letter-spacing:3px; color:white; text-shadow:2px 2px 0 #1a1a1a;">🎉 QUEST ABGESCHLOSSEN! 🎉</span>
+        <span style="font-size:1.4rem;">🏆</span>
+      </div>
+      <div class="panel-body" style="text-align:center;">
+        <div class="halftone"></div>
+
+        <div class="confetti-row">🎊 🐼 🎋 🌳 🎂 🎊</div>
+
+        <div class="voucher-title">DU HAST ES GESCHAFFT!</div>
+
+        <div class="score-final">⭐ ENDERGEBNIS: <span id="final-score">0</span> / 6 PUNKTEN ⭐</div>
+
+        <p style="margin-bottom:20px; font-weight:700; font-size:1rem;">Und hier ist dein wohlverdientes Geschenk, Pandi:</p>
+
+        <!-- INLINE VOUCHER CARD -->
+        <div class="voucher-card">
+          <div class="vc-halftone"></div>
+          <div class="vc-header">
+            <span style="font-size:1.2rem;">★ ★ ★</span>
+            <span class="vc-header-title">🎁 GESCHENK-GUTSCHEIN 🎁</span>
+            <span style="font-size:1.2rem;">★ ★ ★</span>
+          </div>
+          <div class="vc-body">
+            <div class="vc-panda">
+              <svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="90" cy="185" rx="52" ry="58" fill="white" stroke="#1a1a1a" stroke-width="3.5"/>
+                <ellipse cx="90" cy="195" rx="30" ry="35" fill="#1a1a1a"/>
+                <ellipse cx="90" cy="198" rx="22" ry="26" fill="#f5f5f5"/>
+                <ellipse cx="44" cy="175" rx="18" ry="11" fill="white" stroke="#1a1a1a" stroke-width="3" transform="rotate(-30 44 175)"/>
+                <ellipse cx="136" cy="168" rx="18" ry="11" fill="white" stroke="#1a1a1a" stroke-width="3" transform="rotate(30 136 168)"/>
+                <ellipse cx="72" cy="237" rx="18" ry="12" fill="white" stroke="#1a1a1a" stroke-width="3"/>
+                <ellipse cx="108" cy="237" rx="18" ry="12" fill="white" stroke="#1a1a1a" stroke-width="3"/>
+                <ellipse cx="72" cy="244" rx="14" ry="8" fill="#1a1a1a"/>
+                <ellipse cx="108" cy="244" rx="14" ry="8" fill="#1a1a1a"/>
+                <circle cx="90" cy="108" r="52" fill="white" stroke="#1a1a1a" stroke-width="3.5"/>
+                <circle cx="48" cy="66" r="20" fill="#1a1a1a"/>
+                <circle cx="132" cy="66" r="20" fill="#1a1a1a"/>
+                <circle cx="48" cy="66" r="10" fill="#555"/>
+                <circle cx="132" cy="66" r="10" fill="#555"/>
+                <ellipse cx="72" cy="103" rx="17" ry="16" fill="#1a1a1a" transform="rotate(-10 72 103)"/>
+                <ellipse cx="108" cy="103" rx="17" ry="16" fill="#1a1a1a" transform="rotate(10 108 103)"/>
+                <circle cx="72" cy="103" r="9" fill="white"/>
+                <circle cx="108" cy="103" r="9" fill="white"/>
+                <circle cx="74" cy="103" r="5" fill="#1a1a1a"/>
+                <circle cx="110" cy="103" r="5" fill="#1a1a1a"/>
+                <circle cx="76" cy="101" r="2" fill="white"/>
+                <circle cx="112" cy="101" r="2" fill="white"/>
+                <ellipse cx="90" cy="120" rx="8" ry="6" fill="#1a1a1a"/>
+                <path d="M82 128 Q90 136 98 128" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <circle cx="60" cy="118" r="8" fill="#ffb3b3" opacity="0.6"/>
+                <circle cx="120" cy="118" r="8" fill="#ffb3b3" opacity="0.6"/>
+                <rect x="128" y="178" width="28" height="18" rx="3" fill="#c0392b" stroke="#1a1a1a" stroke-width="2.5"/>
+                <rect x="125" y="175" width="34" height="7" rx="2" fill="#e74c3c" stroke="#1a1a1a" stroke-width="2"/>
+                <line x1="142" y1="175" x2="140" y2="148" stroke="#6b3a1f" stroke-width="4" stroke-linecap="round"/>
+                <line x1="140" y1="162" x2="130" y2="152" stroke="#6b3a1f" stroke-width="3" stroke-linecap="round"/>
+                <line x1="141" y1="155" x2="153" y2="148" stroke="#6b3a1f" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="138" cy="144" r="13" fill="#27ae60" stroke="#1a1a1a" stroke-width="2"/>
+                <circle cx="153" cy="142" r="10" fill="#2ecc71" stroke="#1a1a1a" stroke-width="2"/>
+                <circle cx="128" cy="148" r="9" fill="#27ae60" stroke="#1a1a1a" stroke-width="2"/>
+                <circle cx="142" cy="135" r="9" fill="#2ecc71" stroke="#1a1a1a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="vc-divider"></div>
+            <div class="vc-info">
+              <div>
+                <div class="vc-for">Dieser Gutschein geht an:</div>
+                <div class="vc-name">PANDI 🐼</div>
+              </div>
+              <div class="vc-gift-box">
+                <div class="vc-gift-label">🎁 DEIN GESCHENK:</div>
+                <div class="vc-gift-text">EINEN WUNDERSCHÖNEN<br>BONSAI-BAUM 🌳</div>
+                <div class="vc-bonsai-icon">🎋</div>
+              </div>
+              <div class="vc-msg">Weil du so einzigartig bist wie ein<br>Pandi, der einen Bonsai hält –<br><strong>Alles Gute zum Geburtstag! 🎂</strong></div>
+            </div>
+          </div>
+          <div class="vc-footer">
+            <div>
+              <div class="vc-footer-text">✅ GÜLTIG FÜR:</div>
+              <div class="vc-footer-text" style="font-size:0.85rem; opacity:0.85;">1× Bonsai deiner Wahl</div>
+            </div>
+            <div class="vc-stamp">🌳</div>
+            <div>
+              <div class="vc-footer-text">EINLÖSBAR</div>
+              <div class="vc-footer-text" style="font-size:0.85rem; opacity:0.85;">Jederzeit! 🎉</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-black" onclick="window.print()" style="margin-top:4px;">🖨️ DRUCKEN / ALS PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== GAME DATA =====================
+const steps = [
+  {
+    type: 'quiz',
+    color: '#3498db',
+    typeName: 'QUIZ',
+    question: 'Was ist Pandis absolutes Lieblingsessen?',
+    hint: '🤔 Tipp: Es gibt es an einem ganz bestimmten Ort...',
+    mode: 'choice',
+    options: [
+      { text: '🍕 Pizza vom Italiener', correct: false },
+      { text: '🥙 Döner von Ferhat', correct: true },
+      { text: '🍣 Sushi deluxe', correct: false },
+      { text: '🍔 Burger King', correct: false },
+    ],
+    successMsg: '✅ Natürlich! Ferhat macht den besten Döner der Welt – Pandi weiß das genau! 🥙',
+    failMsg: '❌ Nicht ganz! Pandis Herz schlägt für den Döner von Ferhat!',
+  },
+  {
+    type: 'riddle',
+    color: '#9b59b6',
+    typeName: 'CHINA-CHALLENGE 🇨🇳',
+    question: 'Wie viele Zeitzonen würde China geografisch abdecken – obwohl es offiziell nur eine einzige benutzt?',
+    hint: '🗺️ Tipp: Die USA haben zum Vergleich 4 Zeitzonen auf dem Festland. China ist noch breiter...',
+    mode: 'choice',
+    options: [
+      { text: '🕐 3 Zeitzonen', correct: false },
+      { text: '🕐 5 Zeitzonen', correct: true },
+      { text: '🕐 7 Zeitzonen', correct: false },
+      { text: '🕐 2 Zeitzonen', correct: false },
+    ],
+    successMsg: '✅ Wahnsinn! China überspannt geografisch 5 Zeitzonen – nutzt aber seit 1949 nur UTC+8. Im Westen des Landes geht die Sonne manchmal erst um 10 Uhr morgens auf! 🌏',
+    failMsg: '❌ Falsch! China würde geografisch 5 Zeitzonen abdecken – benutzt aber seit Mao Zedong nur eine einzige. Ziemlich wild, oder?',
+  },
+  {
+    type: 'quiz',
+    color: '#3498db',
+    typeName: 'QUIZ',
+    question: 'Pandi ist bekannt dafür, sich Dinge mit Eselsbrücken zu merken. Welche Aussage stimmt über Eselsbrücken?',
+    hint: '🧠 Manche nennen sie auch Mnemotechniken...',
+    mode: 'choice',
+    options: [
+      { text: '🐴 Sie sind Brücken für echte Esel', correct: false },
+      { text: '🧠 Gedächtnisstützen, die Infos verknüpfen', correct: true },
+      { text: '📚 Eine Lernmethode nur für Kinder', correct: false },
+      { text: '🎵 Immer gereimte Sätze', correct: false },
+    ],
+    successMsg: '✅ Perfekt! Eselsbrücken = clevere Gedächtnisstützen. Pandi ist Experte! 🧠',
+    failMsg: '❌ Fast! Eselsbrücken sind Gedächtnisstützen, die Infos mit etwas Bekanntem verknüpfen.',
+  },
+  {
+    type: 'riddle',
+    color: '#9b59b6',
+    typeName: 'RÄTSEL',
+    question: 'Wo leben Pandas in freier Wildbahn?',
+    hint: '🗺️ Tipp: Denk an Bambuswälder und einen sehr großen asiatischen Staat...',
+    mode: 'choice',
+    options: [
+      { text: '🇯🇵 Japan', correct: false },
+      { text: '🇨🇳 China', correct: true },
+      { text: '🇮🇳 Indien', correct: false },
+      { text: '🇦🇺 Australien', correct: false },
+    ],
+    successMsg: '✅ Richtig! Große Pandas leben in den Bambuswäldern Chinas! 🐼🎋',
+    failMsg: '❌ Falsch! Pandabären sind vor allem in den Bergen Chinas zuhause.',
+  },
+  {
+    type: 'fact',
+    color: '#e74c3c',
+    typeName: 'SCHNITZELJAGD',
+    question: 'Zeit für eine Eselsbrücke! Welches berühmte Datum versteckt sich hinter diesem Hinweis?\n\n"Wenn die Welt still wird, alle Lichter leuchten und jedes Kind auf Geschenke wartet – dann ist DIESER Tag."',
+    hint: '🤔 Denk an: Was feiern Christen auf der ganzen Welt am 24. des 12. Monats?',
+    mode: 'choice',
+    options: [
+      { text: '🎆 Silvester (31.12.)', correct: false },
+      { text: '🎄 Heiligabend (24.12.)', correct: true },
+      { text: '🥚 Ostersonntag', correct: false },
+      { text: '🎃 Halloween (31.10.)', correct: false },
+    ],
+    successMsg: '✅ Genau – Heiligabend, der 24.12.! Und was gibt es an Heiligabend? Richtig: GESCHENKE! 🎁',
+    failMsg: '❌ Fast! Der Hinweis beschreibt den 24.12. – Heiligabend!',
+  },
+  {
+    type: 'fact',
+    color: '#e74c3c',
+    typeName: 'FINALE 🎁',
+    question: '🎯 LETZTE AUFGABE!\n\nEselsbrücke für Pandi:\n"24.12. → Heiligabend → Kerzen, Stille, Familie → GESCHENKE unter dem Baum!\n\nUnd was bekommt man an Geburtstagen genauso wie an Heiligabend?\n\nDrück auf die richtige Antwort – dann öffnet sich dein Geschenk! 🎁"',
+    hint: '🎂 Du stehst kurz vor deiner Überraschung!',
+    mode: 'choice',
+    options: [
+      { text: '💸 Geldstrafe', correct: false },
+      { text: '🎁 EINEN GUTSCHEIN!', correct: true },
+      { text: '🦷 Zahnarzttermin', correct: false },
+      { text: '📋 Hausaufgaben', correct: false },
+    ],
+    successMsg: '🎉 JACKPOT! Einen GUTSCHEIN natürlich! Gleich siehst du ihn...',
+    failMsg: '❌ Hmm, nochmal nachdenken – was gibt es zu Weihnachten & Geburtstag?',
+  },
+];
+
+// ===================== STATE =====================
+let currentStep = 0;
+let score = 0;
+let answered = false;
+
+function startGame() {
+  showScreen('screen-question');
+  renderStep();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderStep() {
+  const step = steps[currentStep];
+  answered = false;
+
+  // Header color
+  document.getElementById('q-header').style.background = step.color;
+
+  // Badges
+  document.getElementById('q-step-badge').textContent = `${currentStep + 1} / ${steps.length}`;
+  const typeBadge = document.getElementById('q-type-badge');
+  typeBadge.textContent = step.typeName;
+  typeBadge.className = 'step-type-badge';
+  if (step.type === 'quiz') typeBadge.classList.add('type-quiz');
+  else if (step.type === 'riddle') typeBadge.classList.add('type-riddle');
+  else typeBadge.classList.add('type-fact');
+
+  // Score
+  document.getElementById('q-score').textContent = score;
+
+  // Progress
+  const pct = Math.round((currentStep / steps.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${currentStep} / ${steps.length} geschafft`;
+
+  // Question
+  document.getElementById('q-text').textContent = step.question;
+
+  // Hint
+  const hintEl = document.getElementById('q-hint');
+  if (step.hint) {
+    hintEl.textContent = step.hint;
+    hintEl.style.display = 'block';
+  } else {
+    hintEl.style.display = 'none';
+  }
+
+  // Feedback reset
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+
+  // Next btn
+  document.getElementById('q-next-btn').style.display = 'none';
+
+  // Options
+  const optionsGrid = document.getElementById('q-options');
+  const inputArea = document.getElementById('q-input-area');
+
+  if (step.mode === 'choice') {
+    optionsGrid.style.display = 'grid';
+    inputArea.style.display = 'none';
+    optionsGrid.innerHTML = '';
+    step.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.text;
+      btn.onclick = () => choiceAnswer(i);
+      optionsGrid.appendChild(btn);
+    });
+  } else {
+    optionsGrid.style.display = 'none';
+    inputArea.style.display = 'block';
+    document.getElementById('q-input').value = '';
+    document.getElementById('q-submit-btn').disabled = false;
+    document.getElementById('q-input').onkeydown = (e) => { if (e.key === 'Enter') checkTextAnswer(); };
+  }
+
+  // Step dots
+  renderDots();
+}
+
+function renderDots() {
+  const dots = document.getElementById('step-dots');
+  dots.innerHTML = '';
+  steps.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'step-dot';
+    if (i < currentStep) d.classList.add('done');
+    else if (i === currentStep) d.classList.add('current');
+    dots.appendChild(d);
+  });
+}
+
+function choiceAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const step = steps[currentStep];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = step.options[idx].correct;
+
+  if (correct) {
+    btns[idx].classList.add('correct');
+    score++;
+    showFeedback(true, step.successMsg);
+  } else {
+    btns[idx].classList.add('wrong');
+    // Reveal correct
+    step.options.forEach((opt, i) => {
+      if (opt.correct) btns[i].classList.add('correct');
+    });
+    showFeedback(false, step.failMsg);
+  }
+
+  document.getElementById('q-score').textContent = score;
+  document.getElementById('q-next-btn').style.display = 'block';
+}
+
+function checkTextAnswer() {
+  if (answered) return;
+  const step = steps[currentStep];
+  const val = document.getElementById('q-input').value.trim().toLowerCase();
+  document.getElementById('q-submit-btn').disabled = true;
+  answered = true;
+
+  const correct = step.answers.some(a => val.includes(a));
+  if (correct) {
+    score++;
+    showFeedback(true, step.successMsg);
+  } else {
+    showFeedback(false, step.failMsg + ` (Richtige Antwort: ${step.answers[0]})`);
+  }
+
+  document.getElementById('q-score').textContent = score;
+  document.getElementById('q-next-btn').style.display = 'block';
+}
+
+function showFeedback(success, msg) {
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback-box show ' + (success ? 'success' : 'error');
+  fb.textContent = msg;
+}
+
+function nextStep() {
+  currentStep++;
+  if (currentStep >= steps.length) {
+    // Show voucher!
+    document.getElementById('final-score').textContent = `${score}`;
+    showScreen('screen-voucher');
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    renderStep();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+</script>
+</body>
+</html>
